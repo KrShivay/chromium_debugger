@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Network & Console Capture",
+  "version": "1.0.0",
+  "description": "Capture network requests, console logs, and WebSocket frames even when DevTools are closed",
+  "permissions": [
+    "debugger",
+    "storage",
+    "downloads",
+    "tabs",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Network & Console Capture"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content_script.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "options_page": "options.html"
+}

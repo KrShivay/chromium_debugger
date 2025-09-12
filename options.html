@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Network & Console Capture - Options</title>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+        background: #f8f9fa;
+        line-height: 1.6;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #e9ecef;
+      }
+
+      .header h1 {
+        color: #212529;
+        margin: 0 0 10px 0;
+      }
+
+      .header p {
+        color: #6c757d;
+        margin: 0;
+      }
+
+      .section {
+        background: white;
+        border-radius: 8px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .section h2 {
+        color: #495057;
+        margin: 0 0 16px 0;
+        font-size: 18px;
+        border-bottom: 1px solid #e9ecef;
+        padding-bottom: 8px;
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 6px;
+      }
+
+      .form-group input[type="number"],
+      .form-group input[type="text"],
+      .form-group textarea {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        font-size: 14px;
+        box-sizing: border-box;
+      }
+
+      .form-group input[type="number"]:focus,
+      .form-group input[type="text"]:focus,
+      .form-group textarea:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+      }
+
+      .form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+      }
+
+      .form-group small {
+        display: block;
+        color: #6c757d;
+        margin-top: 4px;
+        font-size: 12px;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .checkbox-group {
+        margin-top: 12px;
+      }
+
+      .checkbox-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+
+      .checkbox-item input[type="checkbox"] {
+        margin-right: 8px;
+      }
+
+      .checkbox-item label {
+        margin-bottom: 0;
+        font-weight: normal;
+      }
+
+      .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .btn-primary {
+        background: #007bff;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #0056b3;
+      }
+
+      .btn-secondary {
+        background: #6c757d;
+        color: white;
+        margin-left: 8px;
+      }
+
+      .btn-secondary:hover {
+        background: #545b62;
+      }
+
+      .actions {
+        text-align: center;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #e9ecef;
+      }
+
+      .success-message {
+        background: #d4edda;
+        color: #155724;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        display: none;
+      }
+
+      .error-message {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        display: none;
+      }
+
+      .info-box {
+        background: #d1ecf1;
+        border: 1px solid #bee5eb;
+        color: #0c5460;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 16px;
+      }
+
+      .warning-box {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        color: #856404;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>Network & Console Capture Settings</h1>
+      <p>Configure capture behavior, storage limits, and filtering options</p>
+    </div>
+
+    <div id="successMessage" class="success-message"></div>
+    <div id="errorMessage" class="error-message"></div>
+
+    <div class="section">
+      <h2>Storage & Performance</h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="maxLogs">Maximum Log Records</label>
+          <input
+            type="number"
+            id="maxLogs"
+            min="100"
+            max="50000"
+            value="5000"
+          />
+          <small
+            >Maximum number of log entries to keep (older logs are automatically
+            removed)</small
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="retentionHours">Log Retention (Hours)</label>
+          <input
+            type="number"
+            id="retentionHours"
+            min="1"
+            max="168"
+            value="24"
+          />
+          <small>Automatically delete logs older than this many hours</small>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="maxBodySize">Max Body Size (KB)</label>
+          <input type="number" id="maxBodySize" min="1" max="1024" value="50" />
+          <small>Truncate request/response bodies larger than this size</small>
+        </div>
+
+        <div class="form-group">
+          <label for="batchDelay">Batch Delay (ms)</label>
+          <input
+            type="number"
+            id="batchDelay"
+            min="100"
+            max="10000"
+            value="1000"
+          />
+          <small
+            >Delay before writing batched logs to storage (reduces
+            overhead)</small
+          >
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Domain Filtering</h2>
+
+      <div class="info-box">
+        Use domain filtering to focus on specific websites or exclude unwanted
+        domains. If whitelist is empty, all domains are captured (except
+        blacklisted ones).
+      </div>
+
+      <div class="form-group">
+        <label for="whitelistDomains">Whitelist Domains</label>
+        <textarea
+          id="whitelistDomains"
+          placeholder="example.com&#10;api.mysite.com&#10;cdn.example.org"
+        ></textarea>
+        <small
+          >Only capture requests from these domains (one per line). Leave empty
+          to capture all domains.</small
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="blacklistDomains">Blacklist Domains</label>
+        <textarea
+          id="blacklistDomains"
+          placeholder="ads.example.com&#10;tracking.site.com&#10;analytics.google.com"
+        ></textarea>
+        <small>Never capture requests from these domains (one per line)</small>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Privacy & Security</h2>
+
+      <div class="warning-box">
+        Redacted headers will show as "[REDACTED]" in captured logs to protect
+        sensitive information.
+      </div>
+
+      <div class="form-group">
+        <label for="redactHeaders">Headers to Redact</label>
+        <textarea
+          id="redactHeaders"
+          placeholder="authorization&#10;cookie&#10;x-api-key&#10;x-auth-token"
+        ></textarea>
+        <small
+          >Headers that contain sensitive data (one per line,
+          case-insensitive)</small
+        >
+      </div>
+
+      <div class="checkbox-group">
+        <div class="checkbox-item">
+          <input type="checkbox" id="redactCookies" />
+          <label for="redactCookies"
+            >Automatically redact all cookie headers</label
+          >
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="redactAuth" />
+          <label for="redactAuth"
+            >Automatically redact authorization headers</label
+          >
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="redactApiKeys" />
+          <label for="redactApiKeys"
+            >Automatically redact API key headers</label
+          >
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Capture Options</h2>
+
+      <div class="checkbox-group">
+        <div class="checkbox-item">
+          <input type="checkbox" id="captureRequestBodies" />
+          <label for="captureRequestBodies">Capture request bodies</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="captureResponseBodies" />
+          <label for="captureResponseBodies">Capture response bodies</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="captureWebSockets" />
+          <label for="captureWebSockets">Capture WebSocket frames</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="captureConsole" />
+          <label for="captureConsole">Capture console logs</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="captureExceptions" />
+          <label for="captureExceptions">Capture runtime exceptions</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Export Options</h2>
+
+      <div class="form-group">
+        <label for="exportFormat">Default Export Format</label>
+        <select id="exportFormat">
+          <option value="json">JSON</option>
+          <option value="csv">CSV</option>
+          <option value="har">HAR (HTTP Archive)</option>
+        </select>
+        <small>Choose the default format for exported logs</small>
+      </div>
+
+      <div class="checkbox-group">
+        <div class="checkbox-item">
+          <input type="checkbox" id="includeTimestamps" />
+          <label for="includeTimestamps">Include timestamps in exports</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="includeTabInfo" />
+          <label for="includeTabInfo">Include tab information in exports</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="compressExports" />
+          <label for="compressExports">Compress large exports</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="saveBtn" class="btn btn-primary">Save Settings</button>
+      <button id="resetBtn" class="btn btn-secondary">Reset to Defaults</button>
+      <button id="importBtn" class="btn btn-secondary">Import Settings</button>
+      <button id="exportBtn" class="btn btn-secondary">Export Settings</button>
+    </div>
+
+    <script src="options.js"></script>
+  </body>
+</html>

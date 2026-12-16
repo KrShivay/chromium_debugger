@@ -1,210 +1,136 @@
-# Network & Console Capture Chrome Extension
+# Network & Console Capture (Chrome Extension)
 
-A powerful Chrome extension that captures network requests, console logs, WebSocket frames, and runtime exceptions even when DevTools are closed.
+Capture network traffic, console logs, WebSocket frames, and runtime exceptions without keeping DevTools open.
 
-## Features
+## What it captures
 
-### Core Capture Capabilities
+- Network lifecycle events (`requestWillBeSent`, `responseReceived`, `loadingFinished`, `loadingFailed`)
+- Request/response merge into one transaction record
+- HTTP methods including `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`, `HEAD`
+- Console events (`log`, `info`, `warn`, `error`, `debug`, `trace`, etc.)
+- Runtime exceptions and unhandled promise rejections
+- WebSocket create/send/receive frames
+- Request/response headers and cookies (sensitive ones redacted by default, configurable)
 
-- **Network Requests & Responses**: Capture all HTTP/HTTPS traffic with full request/response details
-- **Console Logs**: Capture all console.\* methods (log, warn, error, info, debug, assert, trace, etc.)
-- **WebSocket Frames**: Monitor both sent and received WebSocket messages
-- **Runtime Exceptions**: Capture JavaScript errors and unhandled promise rejections
-- **Background Capture**: Continue capturing even when popup is closed
+## Key features
 
-### Smart Storage & Performance
-
-- **Persistent Storage**: Uses chrome.storage.local with configurable limits
-- **Batched Writes**: Efficient storage operations to reduce overhead
-- **Size Limits**: Configurable truncation of large request/response bodies
-- **Auto-Cleanup**: Automatic removal of old logs based on time and count limits
-- **Quota Protection**: Handles Chrome storage quota limits gracefully
-
-### Advanced UI Features
-
-- **Live Popup Preview**: Shows last 10 logs with auto-refresh
-- **Full Viewer Page**: Comprehensive log viewer with search, filter, and sort
-- **Color-Coded Display**: Visual distinction for HTTP methods, status codes, and log types
-- **Export Functionality**: Download logs as JSON with timestamp in filename
-- **Options Page**: Comprehensive settings for all capture behavior
-
-### Privacy & Security
-
-- **Header Redaction**: Automatically redact sensitive headers (Authorization, cookies, API keys)
-- **Domain Filtering**: Whitelist/blacklist domains to focus capture
-- **Configurable Redaction**: Custom header redaction rules
-- **Safe Injection**: Secure console capture without inline code injection
+- Persistent local storage (IndexedDB)
+- Batched writes and queue limits for performance
+- Domain whitelist/blacklist capture controls
+- Header redaction (cookies, `Authorization`, API keys, custom list) on by default; each rule can be turned off in Options
+- DevTools-style viewer with:
+  - Network/Console/WebSocket/Exceptions tabs
+  - Search + filters (method/status/domain/type/time)
+  - Expandable detail panes (request/response/timing/size/raw)
+  - Copy actions (`URL`, `request`, `response`, `cURL`, `fetch`, full log); **Copy cURL** matches Chrome DevTools "Copy as cURL (bash)", including multipart bodies. Redacted headers and truncated bodies stay as captured.
+  - Keyboard shortcuts: Ctrl/Cmd+R refresh, Ctrl/Cmd+F search, Ctrl/Cmd+E export, ↑/↓ move between rows, Esc closes details
+- Console objects captured by value (not just `Object`), with a preview fallback
+- Multipart and large request bodies fetched even when Chrome omits them from the request event
+- Export as JSON and HAR
 
 ## Installation
 
-1. Download or clone this repository
-2. Open Chrome and navigate to `chrome://extensions/`
-3. Enable "Developer mode" in the top right
-4. Click "Load unpacked" and select the extension folder
-5. The extension icon should appear in your toolbar
+1. Clone/download this repository.
+2. Open `chrome://extensions`.
+3. Enable **Developer mode**.
+4. Click **Load unpacked** and select this folder.
 
-## Usage
+## Quick start
 
-### Basic Operation
+1. Open extension popup.
+2. Click **Start Capture**.
+3. Browse and interact with target pages.
+4. Open **Full Viewer** from popup.
+5. Use filters/search and inspect details.
 
-1. Click the extension icon to open the popup
-2. Click "Start Capture" to begin monitoring
-3. Browse the web normally - all activity is captured in the background
-4. Click "Stop Capture" when finished
-5. Use "Export Logs" to download captured data
+For complete walkthroughs and validation scenarios, see [USAGE.md](./USAGE.md).
 
-### Full Viewer
+## Unit regression checks
 
-- Click "Full Viewer" in the popup for advanced log analysis
-- Use filters to find specific requests or logs
-- Click any log entry to view detailed information
-- Navigate with keyboard shortcuts (Ctrl+R to refresh, Ctrl+F to search)
+Fast checks with mocked Chrome APIs (Node.js only, no packages):
 
-### Configuration
-
-- Click "Options" to access comprehensive settings
-- Configure storage limits, retention time, and body size limits
-- Set up domain filtering and header redaction
-- Customize capture behavior and export options
-
-## File Structure
-
-```
-network-console-capture/
-├── manifest.json          # Extension manifest (Manifest V3)
-├── background.js          # Service worker for persistent capture
-├── popup.html            # Popup UI
-├── popup.js              # Popup controller
-├── content_script.js     # Enhanced console capture
-├── options.html          # Settings page
-├── options.js            # Options controller
-├── viewer.html           # Full log viewer
-├── viewer.js             # Viewer controller
-├── icons/                # Extension icons
-│   ├── icon16.png
-│   ├── icon48.png
-│   └── icon128.png
-└── README.md
+```bash
+node --test tests/extension.test.cjs
 ```
 
-## Technical Details
+They cover start/stop/attach edge cases, redaction defaults, request body fetching, console serialization, cURL output and popup/options behavior.
 
-### Permissions Required
+## Automated E2E Verification
 
-- `debugger`: Core functionality for network and console capture
-- `storage`: Persistent log storage
-- `downloads`: Export functionality
-- `tabs`: Tab management and attachment
-- `scripting`: Content script injection
-- `activeTab`: Current tab access
-- `<all_urls>`: Universal site access
+This repo includes a Playwright-based E2E harness with a local deterministic target server.
 
-### Storage Format
+1. Install dependencies:
+   - `npm install`
+2. Run automated suite:
+   - `npm run test:e2e`
+3. Optional explicit extension ID override:
+   - `EXTENSION_ID=<your_extension_id> npm run test:e2e`
+4. Optional browser override (Google Chrome 137+ ignores `--load-extension`; use Chrome for Testing / Chromium):
+   - `CHROME_EXECUTABLE="<path to Chrome for Testing>" npm run test:e2e`
 
-Logs are stored as JSON objects with the following structure:
+Automated suite validates:
 
-```javascript
-{
-  id: "unique-log-id",
-  type: "network_request|network_response|console_log|exception|websocket_*",
-  tabId: 123,
-  timestamp: 1234567890,
-  // ... type-specific fields
-}
-```
+- Network lifecycle merge + field completeness
+- Console/WebSocket/exception capture
+- Normalized filters/search behavior
+- Viewer row/details behavior + copy toast feedback
+- Navigation/reload persistence
+- Dynamic config usage (body truncation)
+- JSON/HAR export structure via preview mode
 
-### Browser Compatibility
+Manual follow-up checklist:
 
-- Chrome 88+ (Manifest V3 support)
-- Chromium-based browsers (Edge, Brave, etc.)
+- [tests/e2e/MANUAL_CHECKLIST.md](./tests/e2e/MANUAL_CHECKLIST.md)
 
-## Configuration Options
+## Configuration
 
-### Storage & Performance
+Open **Options** from popup to configure:
 
-- **Max Log Records**: 100-50,000 (default: 5,000)
-- **Retention Time**: 1-168 hours (default: 24 hours)
-- **Max Body Size**: 1-1024 KB (default: 50 KB)
-- **Batch Delay**: 100-10,000ms (default: 1 second)
+- Storage limits (`maxLogs`, retention, body size)
+- Capture toggles (console/ws/exceptions/request/response bodies)
+- Domain filtering (whitelist/blacklist)
+- Redaction of cookies, authorization and API key headers, plus a custom header list
 
-### Domain Filtering
+## Architecture overview
 
-- **Whitelist Domains**: Only capture from specified domains
-- **Blacklist Domains**: Never capture from specified domains
-
-### Privacy Settings
-
-- **Header Redaction**: Configurable list of headers to redact
-- **Auto-Redact**: Built-in rules for cookies, auth headers, API keys
-
-### Capture Options
-
-- Toggle capture of request/response bodies, WebSocket frames, console logs, exceptions
-- Export format options (JSON, CSV, HAR)
+- `scripts/background.js`: capture + normalize + persist + export
+- `scripts/content_script.js` + `scripts/inject_console_hook.js`: page bridge fallback for console/exception
+- `scripts/viewer.js` + `html/viewer.html`: full viewer UX and filtering
+- `scripts/popup.js` + `html/popup.html`: capture control and preview
+- `scripts/options.js` + `html/options.html`: settings
 
 ## Troubleshooting
 
-### Common Issues
+- **Only GET/POST visible**
+  - Ensure capture is active and page activity includes other methods.
+  - Verify method filter is `All Methods`.
 
-1. **Logs not appearing**: Ensure capture is started and debugger permissions are granted
-2. **Storage quota exceeded**: Reduce max log count or retention time in options
-3. **Missing network data**: Some requests may be blocked by CSP or CORS policies
-4. **Extension not working**: Check that Manifest V3 is supported (Chrome 88+)
+- **No console logs**
+  - Ensure `Capture console logs` is enabled in Options.
+  - Reload target page after enabling capture.
 
-### Debug Mode
+- **Cookies not visible**
+  - Confirm the request actually included `Cookie` or `Set-Cookie` headers.
+  - Reproduce request after capture is active.
 
-Enable debug mode by opening DevTools on the extension popup/options pages to see detailed error messages.
+- **Logs missing after redirect/domain navigation**
+  - Keep capture active during navigation.
+  - Verify attached tabs count in popup and refresh viewer.
 
-## Development
+- **Domain filter mismatch**
+  - Use host/domain input (full URL also supported; host is extracted).
 
-### Building from Source
+- **Automated E2E cannot open extension page**
+  - Run with explicit ID override:
+    - `EXTENSION_ID=<id> npm run test:e2e`
+  - Ensure Chrome allows loading unpacked extensions from command line in your environment.
 
-No build process required - this is a pure JavaScript extension.
+## Privacy
 
-### Testing
-
-1. Load the unpacked extension
-2. Test on various websites with different request types
-3. Verify storage limits and cleanup functionality
-4. Test export/import of logs and settings
-
-### Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
-
-## Privacy Policy
-
-This extension:
-
-- Only captures data from websites you visit while capture is active
-- Stores all data locally in your browser (no external servers)
-- Provides tools to redact sensitive information
-- Allows you to clear all data at any time
-- Does not transmit any data outside your browser
+- Data is stored locally in browser storage.
+- Sensitive headers are redacted by default; turning redaction off records them as sent.
+- You can clear all logs anytime.
 
 ## License
 
-MIT License - see LICENSE file for details.
-
-## Support
-
-For issues, feature requests, or questions:
-
-1. Check the troubleshooting section above
-2. Review existing GitHub issues
-3. Create a new issue with detailed information
-
-## Version History
-
-### v1.0.0
-
-- Initial release with full network and console capture
-- Advanced filtering and search capabilities
-- Comprehensive options and configuration
-- Export functionality with multiple formats
-- Privacy features with header redaction
-- Background persistence and quota management
+MIT

@@ -1,0 +1,14 @@
+{
+  "name": "chromium-logger",
+  "private": true,
+  "version": "1.0.0",
+  "description": "E2E verification harness for Network & Console Capture extension",
+  "scripts": {
+    "test:e2e": "node tests/e2e/run_e2e.js",
+    "test:e2e:headed": "PWDEBUG=1 node tests/e2e/run_e2e.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.53.0",
+    "ws": "^8.18.0"
+  }
+}
